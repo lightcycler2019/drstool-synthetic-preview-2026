@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dr.Stool｜單日紀錄</title>
+    <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./test-mode.css"><script src="./test-mode-core.js"></script><script src="./test-mode.js" defer></script></head>
+  <body><noscript>測試版需要 JavaScript；請勿輸入真實資料。</noscript>
+    <main class="container">
+
+      <header class="hero">
+        <div>
+          <a href="./history.html" class="back-link">← 返回歷史</a>
+          <h1 id="dayTitle">單日紀錄</h1>
+          <p>Dr.Stool v2.2.3</p>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>當日摘要</h2>
+        <div class="summary-grid">
+          <div><div class="small">紀錄次數</div><strong id="dayCount">-</strong></div>
+          <div><div class="small">平均 Bristol</div><strong id="dayAvgBristol">-</strong></div>
+          <div><div class="small">風險評估</div><div id="dayAlert">-</div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 id="entryFormTitle">補登 / 新增紀錄</h2>
+        <form id="dayEntryForm">
+          <input type="hidden" name="recordId" value="" />
+          <div class="form-grid two-col">
+            <label>上廁所時間
+              <input type="datetime-local" name="recordedAt" required />
+            </label>
+            <label>照片（可留空；編輯時若重傳會覆蓋）
+              <input type="file" name="photos" accept="image/*" multiple />
+            </label>
+          </div>
+          <label>備註 / notes<textarea name="note" rows="2" placeholder="補充當時狀況"></textarea></label>
+          <div class="form-grid three-col">
+            <label>飲食<textarea name="diet" rows="2"></textarea></label>
+            <label>運動<textarea name="exercise" rows="2"></textarea></label>
+            <label>行為<textarea name="behavior" rows="2"></textarea></label>
+          </div>
+          <div class="inline-actions">
+            <button type="submit" class="btn-secondary" id="dayEntrySubmitBtn">新增紀錄</button>
+            <button type="button" class="btn-ghost" id="cancelEditBtn" style="display:none;">取消編輯</button>
+          </div>
+        </form>
+        <p id="dayEntryMsg"></p>
+      </section>
+
+      <div id="dayRecords"></div>
+
+    </main>
+    <script src="./day.js" defer></script>
+  </body>
+</html>

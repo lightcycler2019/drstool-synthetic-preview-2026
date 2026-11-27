@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dr.Stool｜歷史紀錄</title>
+    <script src="./test-chart.umd.js"></script>
+    <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./test-mode.css"><script src="./test-mode-core.js"></script><script src="./test-mode.js" defer></script></head>
+  <body><noscript>測試版需要 JavaScript；請勿輸入真實資料。</noscript>
+    <main class="container">
+
+      <header class="hero">
+        <div>
+          <a href="/" class="back-link">← 返回</a>
+          <h1>📅 歷史紀錄</h1>
+          <p>Dr.Stool v2.2.3</p>
+        </div>
+      </header>
+
+      <section class="card">
+        <div class="calendar-header">
+          <button class="btn-secondary btn-sm" id="prevMonth">‹ 上月</button>
+          <h2 id="calendarTitle" style="margin:0; font-size:1rem;"></h2>
+          <button class="btn-secondary btn-sm" id="nextMonth">下月 ›</button>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+        <div style="display:flex; gap:12px; margin-top:10px; font-size:12px; color:#86bdd1; flex-wrap:wrap;">
+          <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--alert-green);margin-right:4px;"></span>正常</span>
+          <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--alert-yellow);margin-right:4px;"></span>觀察</span>
+          <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--alert-orange);margin-right:4px;"></span>警戒</span>
+          <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--alert-red);margin-right:4px;"></span>高風險</span>
+        </div>
+      </section>
+
+      <section class="card analytics-grid-card">
+        <div>
+          <h2>📈 Bristol 分型趨勢（最近 14 筆）</h2>
+          <canvas id="trendChart" height="120"></canvas>
+        </div>
+        <div>
+          <h2>📊 每日排便次數（最近 30 天）</h2>
+          <canvas id="dailyCountChart" height="120"></canvas>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>🕒 排便時間分布</h2>
+        <canvas id="timeDistributionChart" height="120"></canvas>
+      </section>
+
+      <section class="card">
+        <h2>最近紀錄（最多 10 筆）</h2>
+        <div id="historyList" class="record-list"></div>
+      </section>
+
+    </main>
+    <script src="./history.js" defer></script>
+  </body>
+</html>

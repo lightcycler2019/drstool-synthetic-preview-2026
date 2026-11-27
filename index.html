@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dr.Stool｜AI 腸道健康紀錄</title>
+    <script src="./test-chart.umd.js"></script>
+    <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./test-mode.css"><script src="./test-mode-core.js"></script><script src="./test-mode.js" defer></script></head>
+  <body><noscript>測試版需要 JavaScript；請勿輸入真實資料。</noscript>
+    <main class="container">
+
+      <header class="hero">
+        <div>
+          <h1>🩺 Dr.Stool v2.2.3</h1>
+          <p>AI 智慧腸道健康守護 · v2.2.3</p>
+        </div>
+        <div class="hero-nav">
+          <span class="pill">今日：<strong id="todayCount">0</strong> 筆</span>
+          <a href="./history.html" class="review-link">📅 歷史紀錄</a>
+        </div>
+      </header>
+
+      <section class="card alert-card">
+        <div class="alert-content">
+          <span id="alertBadge" class="badge green">綠色（低風險）</span>
+          <span id="alertReason" class="alert-reason">載入中...</span>
+        </div>
+      </section>
+
+      <section class="card" id="envCard" style="display:none; border-left:4px solid #d32f2f;">
+        <h2>⚠️ 環境設定問題</h2>
+        <p id="envMsg"></p>
+      </section>
+
+      <section class="card">
+        <h2>拍照送分析</h2>
+        <form id="recordForm">
+          <div class="camera-wrap" id="cameraWrap">
+            <video id="cameraPreview" autoplay playsinline muted style="display:none;"></video>
+            <canvas id="cameraCanvas" style="display:none;"></canvas>
+            <img id="photoPreview" alt="拍照預覽" style="display:none;" />
+            <div class="ai-loading" id="aiLoading" style="display:none;">
+              <div class="spinner"></div>
+              <p>AI 分析中，請稍候...</p>
+            </div>
+            <div id="cameraPlaceholder" style="color:#86bdd1; font-size:14px; padding:48px 0;">
+              請按「啟動相機」開始拍照
+            </div>
+          </div>
+
+          <div id="cameraAssistHint" class="camera-assist-hint" style="display:none;">
+            畫面有點暗，可展開下方「拍攝輔助」調整補光後再拍。
+          </div>
+
+          <details id="cameraAssistPanel" class="camera-assist-panel" aria-label="拍攝輔助與低光狀態">
+            <summary>
+              <div>
+                <strong>拍攝輔助</strong>
+                <span class="status-copy">低光環境時再展開即可，平常可保持簡潔。</span>
+              </div>
+              <span id="cameraAssistSummaryText" class="camera-assist-summary-text">預設收合；需要時可查看補光與低光狀態</span>
+            </summary>
+            <div class="camera-status-panel">
+              <div class="camera-status-head">
+                <strong>相機模組狀態</strong>
+                <span id="cameraCapabilityStatus" class="status-copy">尚未啟動相機；capability 會在授權後檢查。</span>
+              </div>
+              <div class="capability-row">
+                <span id="torchSupportStatus" class="capability-pill unsupported">Torch：待檢查</span>
+                <span id="fillLightStatus" class="capability-pill unsupported">Fill light：待檢查</span>
+                <span id="exposureStatus" class="capability-pill unsupported">曝光：待檢查</span>
+              </div>
+              <div class="camera-actions camera-actions-inline">
+                <button id="torchBtn" type="button" class="btn-secondary" style="display:none;">開啟補光</button>
+                <span id="torchHint" class="status-copy">啟動相機後會顯示此裝置是否支援補光與曝光能力。</span>
+              </div>
+              <div id="lowLightBanner" class="low-light-banner">
+                <strong>低光檢測</strong>
+                <span id="lowLightText">目前尚未偵測亮度</span>
+              </div>
+              <div id="darkRetryActions" class="dark-retry-actions" style="display:none;">
+                <button id="forceSubmitBtn" type="button" class="btn-ghost">仍送出這張</button>
+                <span class="status-copy">建議先重拍或開補光；若仍要送 AI，可手動強制送出。</span>
+              </div>
+            </div>
+          </details>
+
+          <div class="camera-actions">
+            <button id="startCameraBtn" type="button" class="btn-secondary">啟動相機</button>
+            <button id="captureBtn" type="button" class="capture-btn" title="拍照"></button>
+            <button id="retakeBtn" type="button" class="btn-secondary" style="display:none;">重拍</button>
+          </div>
+
+          <input id="cameraInputFallback" type="file" accept="image/*" capture="environment" style="display:none;" />
+          <button type="submit" id="submitBtn">送出分析</button>
+        </form>
+        <p id="formMsg"></p>
+      </section>
+
+      <section class="card result-card" id="resultCard" style="display:none;">
+        <h2>✨ AI 分析結果</h2>
+
+        <div class="result-section">
+          <div class="result-label">Bristol 分型</div>
+          <div class="bristol-scale" id="bristolScale"></div>
+          <p id="bristolDesc" class="bristol-desc"></p>
+        </div>
+
+        <div class="result-section">
+          <div class="result-label">顏色</div>
+          <div class="color-display" id="colorDisplay"></div>
+        </div>
+
+        <div class="result-section" id="featuresSection" style="display:none;">
+          <div class="result-label">特徵</div>
+          <div class="feature-badges" id="featureBadges"></div>
+        </div>
+
+        <div class="result-section">
+          <div class="result-label">AI 說明</div>
+          <p id="aiDesc" class="ai-desc"></p>
+        </div>
+
+        <div class="result-section" id="adviceSection" style="display:none;">
+          <div class="result-label">醫師建議</div>
+          <ul id="adviceList" class="advice-list"></ul>
+        </div>
+      </section>
+
+      <section class="card" id="trendCard" style="display:none;">
+        <h2>📈 Bristol 趨勢（最近 14 筆）</h2>
+        <canvas id="trendChart" height="180"></canvas>
+      </section>
+
+      <section class="card">
+        <h2>🧾 補登 / 手動新增</h2>
+        <form id="manualEntryForm">
+          <div class="form-grid two-col">
+            <label>上廁所時間
+              <input type="datetime-local" name="recordedAt" required />
+            </label>
+            <label>手動上傳照片
+              <input type="file" name="photos" accept="image/*" multiple />
+            </label>
+          </div>
+          <label>備註 / notes<textarea name="note" rows="2" placeholder="可補充當時狀況、症狀、用藥等"></textarea></label>
+          <div class="form-grid three-col">
+            <label>飲食<textarea name="diet" rows="2" placeholder="例如：咖啡、麻辣鍋"></textarea></label>
+            <label>運動<textarea name="exercise" rows="2" placeholder="例如：跑步 30 分鐘"></textarea></label>
+            <label>行為<textarea name="behavior" rows="2" placeholder="例如：熬夜、久坐"></textarea></label>
+          </div>
+          <button type="submit" class="btn-secondary">補登紀錄</button>
+        </form>
+        <p id="manualEntryMsg"></p>
+      </section>
+
+      <section class="card">
+        <h2>備註（拍照送分析時帶入）</h2>
+        <form id="noteForm">
+          <label>特殊狀況<textarea name="note" rows="2" placeholder="腹脹、睡不好、壓力大"></textarea></label>
+          <div class="form-grid three-col">
+            <label>飲食<textarea name="diet" rows="2" placeholder="火鍋、冰飲、咖啡"></textarea></label>
+            <label>運動<textarea name="exercise" rows="2" placeholder="跑步 30 分鐘"></textarea></label>
+            <label>行為<textarea name="behavior" rows="2" placeholder="熬夜、久坐、外食"></textarea></label>
+          </div>
+          <button type="button" id="saveWithNoteBtn" class="btn-secondary">儲存備註</button>
+        </form>
+      </section>
+
+      <section class="card analytics-grid-card">
+        <div>
+          <h2>📊 每日排便次數（最近 30 天）</h2>
+          <canvas id="dailyCountChart" height="160"></canvas>
+        </div>
+        <div>
+          <h2>🕒 排便時間分布</h2>
+          <canvas id="timeDistributionChart" height="160"></canvas>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>最近紀錄（最多 10 筆）</h2>
+        <div id="recentList" class="record-list"></div>
+      </section>
+
+    </main>
+    <script src="./main.js" defer></script>
+  </body>
+</html>
